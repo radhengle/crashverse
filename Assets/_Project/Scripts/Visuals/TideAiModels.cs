@@ -32,6 +32,14 @@ namespace Crashverse.Visuals
             m = KingdomMaterials.Make("AI_" + name, "T_AI_" + name, Color.white, 0f, 0.85f, Vector2.one);
             var t = m.GetTexture("_BaseMap"); if (t != null) t.wrapMode = TextureWrapMode.Clamp;
             if (m.HasProperty("_RimIntensity")) m.SetFloat("_RimIntensity", 0f); // PM b29 QA: no pale rim wash on the baked models
+            if (name == "Cannon")
+            {   // PM b30 QA (b31): less glossy cannon, mild overall darken (whole material, no per-region edits)
+                if (m.HasProperty("_Roughness")) m.SetFloat("_Roughness", 1f);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+                var tint = new Color(0.85f, 0.82f, 0.80f);
+                m.SetColor("_BaseColor", tint); if (m.HasProperty("_Color")) m.SetColor("_Color", tint);
+            }
             return _mats[name] = m;
         }
 
