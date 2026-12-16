@@ -93,16 +93,17 @@ namespace Crashverse.Visuals
             return e;
         }
 
-        // goal targets (viewport, y up): x range and bottom y
-        static readonly (string item, string ai, float x0, float x1, float y0)[] Props = {
-            ("TwLantern", "Lantern", 0.0f, 0.125f, 0.31f),
-            ("TwBarrelL", "Barrel", -0.01f, 0.11f, 0.12f),
-            ("TwCrate", null, 0.08f, 0.28f, 0.15f),
-            ("TwBarrelR", null, 0.87f, 1.01f, 0.15f) };
+        // goal targets: centre (cx, cy) and width w, as fractions of the screen WIDTH (the goal image is 1086x1448; the phone is
+        // 1080x2340, so y fractions of the height are not comparable, width fractions are). Measured on L01_v2_goal.png.
+        static readonly (string item, string ai, float cx, float cy, float w)[] Props = {
+            ("TwLantern", "Lantern", 0.058f, 0.500f, 0.112f),
+            ("TwBarrelL", "Barrel", 0.062f, 0.371f, 0.125f),
+            ("TwCrate", null, 0.185f, 0.348f, 0.170f),
+            ("TwBarrelR", null, 0.930f, 0.394f, 0.140f) };
 
         void FitProps(Camera cam)
         {
-            foreach (var (item, ai, x0, x1, y0) in Props)
+            foreach (var (item, ai, cx, cy, w) in Props)
             {
                 var go = GameObject.Find(item); if (go == null) { Debug.Log("[Tide] prop " + item + " not found"); continue; }
                 Transform target = go.transform;
@@ -120,42 +121,64 @@ namespace Crashverse.Visuals
                         target = a;
                     }
                 }
-                FitRect(cam, target, x0, x1, y0);
+                FitRect(cam, target, cx, cy, w);
             }
         }
 
+        /// <summary>Projects the item's enabled mesh vertices (not renderer AABB corners, which bloat rotated meshes).</summary>
         static bool ViewRect(Camera cam, Transform t, out Rect r)
         {
             r = default; bool any = false; float a0 = 9f, a1 = -9f, b0 = 9f, b1 = -9f;
             foreach (var rd in t.GetComponentsInChildren<Renderer>(false))
             {
                 if (!rd.enabled) continue;
-                var bb = rd.bounds;
-                for (int i = 0; i < 8; i++)
+                var mf = rd.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                var v = mf.sharedMesh.vertices; int step = Mathf.Max(1, v.Length / 1500);
+                for (int i = 0; i < v.Length; i += step)
                 {
-                    var c = new Vector3((i & 1) == 0 ? bb.min.x : bb.max.x, (i & 2) == 0 ? bb.min.y : bb.max.y, (i & 4) == 0 ? bb.min.z : bb.max.z);
-                    var v = cam.WorldToViewportPoint(c); if (v.z <= 0f) continue;
-                    a0 = Mathf.Min(a0, v.x); a1 = Mathf.Max(a1, v.x); b0 = Mathf.Min(b0, v.y); b1 = Mathf.Max(b1, v.y); any = true;
+                    var p = cam.WorldToViewportPoint(mf.transform.TransformPoint(v[i])); if (p.z <= cam.nearClipPlane) continue;
+                    a0 = Mathf.Min(a0, p.x); a1 = Mathf.Max(a1, p.x); b0 = Mathf.Min(b0, p.y); b1 = Mathf.Max(b1, p.y); any = true;
                 }
             }
             if (any) r = Rect.MinMaxRect(a0, b0, a1, b1);
             return any;
         }
 
-        /// <summary>Scale about the item's own position until its on-screen width matches, then slide it in the camera plane so its
-        /// left edge and bottom match (a few iterations; perspective makes it non-linear).</summary>
-        static void FitRect(Camera cam, Transform t, float x0, float x1, float y0)
+        static bool WorldCentre(Transform t, out Vector3 c)
         {
-            for (int it = 0; it < 6; it++)
+            c = Vector3.zero; bool any = false; Bounds b = default;
+            foreach (var rd in t.GetComponentsInChildren<Renderer>(false))
             {
-                if (!ViewRect(cam, t, out var r) || r.width < 1e-4f) return;
-                t.localScale *= Mathf.Clamp((x1 - x0) / r.width, 0.25f, 4f);
+                if (!rd.enabled) continue;
+                if (!any) { b = rd.bounds; any = true; } else b.Encapsulate(rd.bounds);
+            }
+            c = b.center; return any;
+        }
+
+        /// <summary>PM b30 QA (b31): the deck prop meshes are authored in world coordinates, so their pivot is metres away from the
+        /// mesh; scaling the pivot threw the crate and right barrel off screen. Now: scale about the visible bounds centre until the
+        /// on-screen width (fraction of screen width) matches the goal, then slide in the camera plane until the projected centre
+        /// matches the goal centre. y targets are width fractions above the bottom edge.</summary>
+        static void FitRect(Camera cam, Transform t, float cx, float cy, float w)
+        {
+            float aspect = cam.aspect;
+            for (int it = 0; it < 8; it++)
+            {
+                if (!ViewRect(cam, t, out var r) || r.width < 1e-4f) { Debug.Log("[Tide] prop " + t.name + " not projectable"); return; }
+                float k = Mathf.Clamp(w / r.width, 0.2f, 5f);
+                if (WorldCentre(t, out var c))
+                {
+                    t.localScale *= k;
+                    t.position = c + (t.position - c) * k;
+                }
                 if (!ViewRect(cam, t, out r)) return;
                 float D = Mathf.Max(0.3f, Vector3.Dot(t.position - cam.transform.position, cam.transform.forward));
-                float h = 2f * D * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), w = h * cam.aspect;
-                t.position += cam.transform.right * ((x0 + x1) * 0.5f - r.center.x) * w + cam.transform.up * (y0 - r.yMin) * h;
+                float vw = 2f * D * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * aspect, vh = vw / aspect;
+                // cy is a fraction of the screen width above the bottom; viewport y is a fraction of the height
+                t.position += cam.transform.right * (cx - r.center.x) * vw + cam.transform.up * (cy * aspect - r.center.y) * vh;
             }
-            if (ViewRect(cam, t, out var fr)) Debug.Log("[Tide] prop " + t.name + " framed x " + fr.xMin.ToString("F2") + "-" + fr.xMax.ToString("F2") + " y " + fr.yMin.ToString("F2") + "-" + fr.yMax.ToString("F2"));
+            if (ViewRect(cam, t, out var fr)) Debug.Log("[Tide] prop " + t.name + " framed x " + fr.xMin.ToString("F3") + "-" + fr.xMax.ToString("F3") + " y " + fr.yMin.ToString("F3") + "-" + fr.yMax.ToString("F3") + " w " + fr.width.ToString("F3"));
         }
     }
 }
