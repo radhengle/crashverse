@@ -1058,11 +1058,11 @@ namespace Crashverse.Visuals
             // stone plinth 0.5 m behind the arch face, the tall 6-sided shard (2.0 m) and 4 small shards, a bright core at the base
             t.Cyl(StoneLight, 1f, V(-3.7f, 0.8f, -0.31f), V(-3.7f, 0.98f, -0.31f), 0.6f, 0.55f, 8, true, true);
             t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.72f, 0.95f, -0.24f), V(-0.05f, 1f, 0.02f), 0.62f, 2.35f, 6, 0.34f, 0.2f);
-            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.75f, 0.95f, -0.75f), V(-0.15f, 1f, -0.35f), 0.28f, 1.25f, 6, 0.4f, 0.5f);
-            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f);
-            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, -0.5f), V(-0.35f, 1f, -0.15f), 0.11f, 0.6f, 5, 0.45f, 0.8f);
-            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, 0.0f), V(-0.35f, 1f, 0.2f), 0.1f, 0.55f, 5, 0.45f, 0.3f);
-            t.Cyl(CrystalGlowRed, 1f, V(-3.72f, 0.96f, -0.28f), V(-3.72f, 1.02f, -0.28f), 0.52f, 0.36f, 10, true);
+            t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.75f, 0.95f, -0.75f), V(-0.15f, 1f, -0.35f), 0.28f, 1.25f, 6, 0.4f, 0.5f); // b34: dark red side shards
+            t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f); // b34: dark red side shards
+            t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.95f, 0.95f, -0.5f), V(-0.35f, 1f, -0.15f), 0.11f, 0.6f, 5, 0.45f, 0.8f); // b34: dark red side shards
+            t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.95f, 0.95f, 0.0f), V(-0.35f, 1f, 0.2f), 0.1f, 0.55f, 5, 0.45f, 0.3f); // b34: dark red side shards
+            // b34: the pale/white glow disc at the gem base is removed; the deep red facets carry the glow
         }
     }
 }
