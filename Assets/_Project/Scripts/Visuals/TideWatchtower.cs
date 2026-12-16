@@ -72,8 +72,8 @@ namespace Crashverse.Visuals
         internal static Material Bone => M("Bone", null, new Color(0.93f, 0.82f, 0.62f), 0f, 0.7f);            // #F7DEB1
         internal static Material BoneDark => M("BoneDark", null, new Color(0.62f, 0.38f, 0.22f), 0f, 0.8f);     // #C67B48
         // PM b31 QA (b32): the arch skull is darker, weathered bone with darker horns (goal: dark horned skull over the arch)
-        internal static Material SkullBone => M("SkullBone", null, new Color(0.50f, 0.40f, 0.30f), 0f, 0.8f);
-        internal static Material SkullHorn => M("SkullHorn", null, new Color(0.34f, 0.25f, 0.18f), 0f, 0.8f);
+        internal static Material SkullBone => M("SkullBone", null, new Color(0.17f, 0.12f, 0.09f), 0f, 0.85f); // b33: near black-brown
+        internal static Material SkullHorn => M("SkullHorn", null, new Color(0.11f, 0.08f, 0.06f), 0f, 0.85f); // b33: dark horns
         // b32: faceted crystal: bright and deep red facets, stronger emission
         internal static Material CrystalFacet => M("CrystalFacet", null, new Color(0.72f, 0.03f, 0.10f), 0f, 0.15f, new Color(2.6f, 0.06f, 0.14f)); // b33: deep red gem (goal ~ RGB 239,6,51), not pink/white
         internal static Material CrystalFacetDeep => M("CrystalFacetDeep", null, new Color(0.40f, 0.01f, 0.06f), 0f, 0.2f, new Color(1.1f, 0.02f, 0.06f)); // b33: dark red facets
@@ -611,7 +611,7 @@ namespace Crashverse.Visuals
             {
                 // horns: out sideways from the temples, then curving up (tip span z -1.10..0.65)
                 // b32: bigger horns, sweeping out and up past the cranium (goal: tall curved horns)
-                Vector3[] p = { V(x, 4.14f, zc + s * 0.25f), V(x - 0.02f, 4.16f, zc + s * 0.50f), V(x - 0.04f, 4.30f, zc + s * 0.72f), V(x - 0.05f, 4.52f, zc + s * 0.86f), V(x - 0.05f, 4.76f, zc + s * 0.90f), V(x - 0.05f, 4.92f, zc + s * 0.84f) };
+                Vector3[] p = { V(x, 4.14f, zc + s * 0.25f), V(x - 0.02f, 4.16f, zc + s * 0.52f), V(x - 0.04f, 4.32f, zc + s * 0.74f), V(x - 0.05f, 4.58f, zc + s * 0.86f), V(x - 0.05f, 4.88f, zc + s * 0.88f), V(x - 0.05f, 5.16f, zc + s * 0.80f) }; // b33: tall horns rising up
                 float[] r = { 0.14f, 0.12f, 0.095f, 0.07f, 0.04f, 0.01f };
                 for (int i = 0; i < p.Length - 1; i++) t.Cyl(SkullHorn, 1f, p[i], p[i + 1], r[i], r[i + 1], 8, i == p.Length - 2);
             }
