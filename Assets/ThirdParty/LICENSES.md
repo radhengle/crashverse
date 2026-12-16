@@ -65,3 +65,19 @@ The following meshes in `Resources/Kingdom/Meshes/` are original work. Each was 
 - `Textures/T_TW_Water_N.jpg`: original procedural wave normal map from `Tools/Blender/tide/make_water_normal.py` (no third-party source).
 
 These meshes are textured at runtime with the CC0 sets listed above.
+
+## L1 AI-generated models (image-to-3D)
+
+These meshes and textures were generated from crops of our own goal image (design/level_concepts_v1/L01_v2_goal.png). Generation ran on free Hugging Face Spaces with no paid APIs. Cleanup was done by `Tools/Blender/tide/ai/prep_ai.py` (Blender 4.2: join, decimate, normalise, CVM1 export). The source GLBs are in `Tools/Blender/tide/ai/src/`.
+
+| File | Tool | Model licence |
+|---|---|---|
+| Resources/Kingdom/Meshes/Tide_AI_MainTower.bytes, Textures/T_AI_MainTower.png | TRELLIS (microsoft/TRELLIS-image-large, via the trellis-community/TRELLIS Space) | MIT |
+| Tide_AI_LeftTower.bytes, T_AI_LeftTower.png | TRELLIS | MIT |
+| Tide_AI_RightTower.bytes, T_AI_RightTower.png | TRELLIS | MIT |
+| Tide_AI_Cannon.bytes, T_AI_Cannon.png | TRELLIS | MIT |
+
+Other tools we evaluated but did not ship output from:
+- Hunyuan3D-2 / 2.1: Tencent Hunyuan 3D Community Licence. It excludes the EU, UK and South Korea; India is allowed.
+- Stable Fast 3D: Stability AI Community Licence. It is free below USD 1M annual revenue.
+- TRELLIS.2: MIT.

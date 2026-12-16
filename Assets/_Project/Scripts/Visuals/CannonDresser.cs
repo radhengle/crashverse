@@ -98,6 +98,7 @@ namespace Crashverse.Visuals
                 hc.localScale = Vector3.one * GoalScale;
                 hc.localPosition = trunnion + (new Vector3(0f, -wb.yawPivot.localPosition.y, 0f) - trunnion) * GoalScale;
                 Debug.Log("[Tide] hero cannon mesh loaded: " + hero.Count + " parts, x" + GoalScale);
+                TideAiModels.ApplyCannon(hb, hc); // TRELLIS cannon from the goal image over the hero mesh
                 var hm = new GameObject("Kingdom_Muzzle").transform; hm.SetParent(hb, false);
                 hm.localPosition = new Vector3(wb.projectileSpawn != null ? wb.projectileSpawn.localPosition.x : 1.95f, 0f, 0f);
                 return hm;

@@ -192,6 +192,7 @@ namespace Crashverse.Visuals
                 n++;
             }
             Lights();
+            TideAiModels.ApplyTower(_by); // TRELLIS models from the goal image replace the procedural look (same blocks)
             // PM b26 QA (b27): the roof halves and turret hung in the air after the smash (each keeps standing while ANY support
             // survives). When the crystal core blows, the whole watchtower comes down storey by storey, like the Tidewarden defeat.
             if (_by.TryGetValue("crystal", out var core)) core.Broken += _ => CollapseTower();
