@@ -75,7 +75,7 @@ namespace Crashverse.Visuals
         internal static Material SkullBone => M("SkullBone", null, new Color(0.17f, 0.12f, 0.09f), 0f, 0.85f); // b33: near black-brown
         internal static Material SkullHorn => M("SkullHorn", null, new Color(0.11f, 0.08f, 0.06f), 0f, 0.85f); // b33: dark horns
         // b32: faceted crystal: bright and deep red facets, stronger emission
-        internal static Material CrystalFacet => M("CrystalFacet", null, new Color(0.72f, 0.03f, 0.10f), 0f, 0.15f, new Color(2.6f, 0.06f, 0.14f)); // b33: deep red gem (goal ~ RGB 239,6,51), not pink/white
+        internal static Material CrystalFacet => M("CrystalFacet", null, new Color(0.50f, 0.02f, 0.07f), 0f, 0.15f, new Color(1.04f, 0.024f, 0.056f)); // b35: emission ~40% of b33/b34 and darker base, deep red gem without clipping (b34 median 255,10,41; goal 155,19,39)
         internal static Material CrystalFacetDeep => M("CrystalFacetDeep", null, new Color(0.40f, 0.01f, 0.06f), 0f, 0.2f, new Color(1.1f, 0.02f, 0.06f)); // b33: dark red facets
         internal static Material Socket => M("Socket", null, new Color(0.05f, 0.02f, 0.02f), 0f, 1f);
         internal static Material EyeGlow => M("EyeGlow", null, new Color(0.9f, 0.1f, 0.05f), 0f, 0.5f, new Color(2.4f, 0.25f, 0.1f));
