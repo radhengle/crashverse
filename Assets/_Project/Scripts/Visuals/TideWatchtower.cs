@@ -1056,7 +1056,7 @@ namespace Crashverse.Visuals
         static void CrystalCluster(TwMesh t, DestructibleBlock b)
         {
             // stone plinth 0.5 m behind the arch face, the tall 6-sided shard (2.0 m) and 4 small shards, a bright core at the base
-            t.Cyl(StoneLight, 1f, V(-3.7f, 0.8f, -0.31f), V(-3.7f, 0.98f, -0.31f), 0.6f, 0.55f, 8, true, true);
+            t.Cyl(Mortar, 1f, V(-3.7f, 0.8f, -0.31f), V(-3.7f, 0.98f, -0.31f), 0.6f, 0.55f, 8, true, true); // b35: dark stone plinth (was near-white StoneLight, a white spot at the gem base)
             t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.72f, 0.95f, -0.24f), V(-0.05f, 1f, 0.02f), 0.62f, 2.35f, 6, 0.34f, 0.2f);
             t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.75f, 0.95f, -0.75f), V(-0.15f, 1f, -0.35f), 0.28f, 1.25f, 6, 0.4f, 0.5f); // b34: dark red side shards
             t.Shard(CrystalFacetDeep, CrystalFacetDeep, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f); // b34: dark red side shards
