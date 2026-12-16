@@ -95,15 +95,15 @@ namespace Crashverse.Visuals
 
         // goal targets: centre (cx, cy) and width w, as fractions of the screen WIDTH (the goal image is 1086x1448; the phone is
         // 1080x2340, so y fractions of the height are not comparable, width fractions are). Measured on L01_v2_goal.png.
-        static readonly (string item, string ai, float cx, float cy, float w)[] Props = {
-            ("TwLantern", "Lantern", 0.058f, 0.500f, 0.112f),
-            ("TwBarrelL", "Barrel", 0.062f, 0.371f, 0.125f),
-            ("TwCrate", null, 0.185f, 0.348f, 0.170f),
-            ("TwBarrelR", null, 0.930f, 0.394f, 0.140f) };
+        static readonly (string item, string ai, float cx, float cy, float w, float h)[] Props = {
+            ("TwLantern", "Lantern", 0.058f, 0.500f, 0.112f, 0.193f),
+            ("TwBarrelL", "Barrel", 0.062f, 0.371f, 0.125f, 0.157f),
+            ("TwCrate", null, 0.185f, 0.348f, 0.170f, 0.129f),
+            ("TwBarrelR", null, 0.930f, 0.394f, 0.140f, 0.221f) };
 
         void FitProps(Camera cam)
         {
-            foreach (var (item, ai, cx, cy, w) in Props)
+            foreach (var (item, ai, cx, cy, w, h) in Props)
             {
                 var go = GameObject.Find(item); if (go == null) { Debug.Log("[Tide] prop " + item + " not found"); continue; }
                 Transform target = go.transform;
@@ -121,7 +121,7 @@ namespace Crashverse.Visuals
                         target = a;
                     }
                 }
-                FitRect(cam, target, cx, cy, w);
+                FitRect(cam, target, cx, cy, w, h);
             }
         }
 
@@ -160,13 +160,16 @@ namespace Crashverse.Visuals
         /// mesh; scaling the pivot threw the crate and right barrel off screen. Now: scale about the visible bounds centre until the
         /// on-screen width (fraction of screen width) matches the goal, then slide in the camera plane until the projected centre
         /// matches the goal centre. y targets are width fractions above the bottom edge.</summary>
-        static void FitRect(Camera cam, Transform t, float cx, float cy, float w)
+        static void FitRect(Camera cam, Transform t, float cx, float cy, float w, float h)
         {
             float aspect = cam.aspect;
             for (int it = 0; it < 8; it++)
             {
                 if (!ViewRect(cam, t, out var r) || r.width < 1e-4f) { Debug.Log("[Tide] prop " + t.name + " not projectable"); return; }
-                float k = Mathf.Clamp(w / r.width, 0.2f, 5f);
+                // fit by both width and height (heights as width fractions too): the geometric mean keeps the goal's area
+                float rh = r.height / aspect;
+                float kw = w / r.width, kh = rh > 1e-4f ? h / rh : kw;
+                float k = Mathf.Clamp(Mathf.Sqrt(kw * kh), 0.2f, 5f);
                 if (WorldCentre(t, out var c))
                 {
                     t.localScale *= k;
