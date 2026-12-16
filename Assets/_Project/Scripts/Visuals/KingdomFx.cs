@@ -16,6 +16,9 @@ namespace Crashverse.Visuals
     public class KingdomFx : MonoBehaviour
     {
         public static KingdomFx Instance { get; private set; }
+        /// <summary>PM b31 QA (b32): on L1 the big dark soot puffs (KingdomFx "Smoke") read as black chunks over the smash in the
+        /// late frames; L1 uses light grey smoke instead and skips the soot. Set per level by KingdomVisuals.</summary>
+        public static bool LightSmoke;
         ParticleSystem _planks, _sparks, _fire, _smoke, _ball, _ring, _blast, _glow, _core;
         struct Burn { public Vector3 at; public float until, next; public bool column; }
         readonly List<Burn> _burns = new List<Burn>();
@@ -28,6 +31,12 @@ namespace Crashverse.Visuals
             var a = VfxAssetSet.Load(); if (a == null || a.assets == null || a.assets.particleShader == null) return null;
             var go = new GameObject("KingdomFx"); go.transform.SetParent(parent, false);
             var fx = go.AddComponent<KingdomFx>(); fx._scale = low ? 0.5f : 1f; fx.Build(a.assets);
+            if (LightSmoke && fx._smoke != null)
+            {
+                var sm = fx._smoke.colorOverLifetime; sm.color = Grad(new Color(0.80f, 0.79f, 0.77f), new Color(0.88f, 0.88f, 0.88f), 0.55f, 0f);
+                var mr = fx._smoke.GetComponent<ParticleSystemRenderer>();
+                if (mr != null && mr.sharedMaterial != null) { var m = mr.sharedMaterial; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.85f, 0.84f, 0.82f, 0.7f)); if (m.HasProperty("_Color")) m.SetColor("_Color", new Color(0.85f, 0.84f, 0.82f, 0.7f)); }
+            }
             Instance = fx; return fx;
         }
 
@@ -225,7 +234,7 @@ namespace Crashverse.Visuals
             if (onStructure) EmitPlanks(at, N(32), 15f, 1.7f);
             Emit(_smoke, at, N(14), 0.9f, 0.8f, 2.6f, 2.2f, 4.0f, 3f, 5f, 2f);
             var soot = new ParticleSystem.EmitParams { applyShapeToPosition = false }; // dark soot billowing up behind the flames
-            for (int i = 0, n = N(12); i < n; i++)
+            for (int i = 0, n = LightSmoke ? 0 : N(12); i < n; i++)
             {
                 soot.position = at + Dir(1f) * R(0.3f, 1.0f) + Vector3.up * 0.5f; soot.velocity = Dir(2.5f) * R(0.6f, 1.8f);
                 soot.startSize = R(2.4f, 4.0f); soot.startLifetime = R(3.5f, 5.5f); soot.rotation = R(0f, 360f); soot.startColor = new Color(0.16f, 0.14f, 0.13f, 0.9f);

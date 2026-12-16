@@ -148,6 +148,7 @@ namespace Crashverse.Visuals
                     ctx.level.number == 9 ? KingdomRegion.SeaWallBeacon : KingdomRegion.CrownRock;
                 bool tide = s.builder != null && TideWatchtower.Matches(s.builder.Blocks); // L1 v2 (design/L01_v2_spec.md)
                 TideScene(tide, dark || palace);
+                KingdomFx.LightSmoke = tide; // b32: L1 smoke light grey, no dark soot puffs
                 if (tide) { KingdomTheme.Mound = default; TideWatchtower.Apply(s.builder.Blocks); }
                 else if (s.builder != null) KingdomTheme.Apply(s.builder.Blocks, levelId); // first: the environment plants foliage on KingdomTheme.Mound
                 else KingdomTheme.Mound = default;
