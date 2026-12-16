@@ -73,7 +73,15 @@ namespace Crashverse.Visuals
                     bool any = false; Bounds sb = default;
                     foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                         if (skullMats.Contains(r.sharedMaterial)) { keepR.Add(r); if (!any) { sb = r.bounds; any = true; } else sb.Encapsulate(r.bounds); }
-                    if (any) { sb.Expand(0.15f); keep.Add(sb); }
+                    if (any)
+                    {
+                        sb.Expand(0.15f); keep.Add(sb);
+                        // b34: the AI main tower carries its own pale skull, jaw and side horns on the arch, below and wider than the
+                        // procedural dark skull; extend the drop volume down and sideways so only the procedural skull shows.
+                        var ext = sb; var sz = sb.size;
+                        ext.Encapsulate(new Bounds(sb.center + new Vector3(0f, -0.55f * sz.y, 0f), new Vector3(sz.x, sz.y * 0.9f, sz.z * 1.9f)));
+                        keep.Add(ext);
+                    }
                 }
             }
             Bounds mainB = default; GroupBounds(by, IsMain, out mainB);
