@@ -68,7 +68,7 @@ These meshes are textured at runtime with the CC0 sets listed above.
 
 ## L1 AI-generated models (image-to-3D)
 
-These meshes and textures were generated from crops of our own goal image (design/level_concepts_v1/L01_v2_goal.png). Generation ran on free Hugging Face Spaces with no paid APIs. Cleanup was done by `Tools/Blender/tide/ai/prep_ai.py` (Blender 4.2: join, decimate, normalise, CVM1 export). The source GLBs are in `Tools/Blender/tide/ai/src/`.
+These meshes and textures were generated from crops of our own goal image (design/level_concepts_v1/L01_v2_goal.png). Generation ran on free Hugging Face Spaces with no paid APIs. Textures are colour-graded toward the goal crop by `Tools/Blender/tide/ai/tex_grade.py`. Cleanup was done by `Tools/Blender/tide/ai/prep_ai.py` (Blender 4.2: join, decimate, normalise, CVM1 export). The source GLBs are in `Tools/Blender/tide/ai/src/`.
 
 | File | Tool | Model licence |
 |---|---|---|
@@ -76,6 +76,8 @@ These meshes and textures were generated from crops of our own goal image (desig
 | Tide_AI_LeftTower.bytes, T_AI_LeftTower.png | TRELLIS | MIT |
 | Tide_AI_RightTower.bytes, T_AI_RightTower.png | TRELLIS | MIT |
 | Tide_AI_Cannon.bytes, T_AI_Cannon.png | TRELLIS | MIT |
+| Tide_AI_Lantern.bytes, T_AI_Lantern.png | TRELLIS | MIT |
+| Tide_AI_Barrel.bytes, T_AI_Barrel.png | TRELLIS | MIT |
 
 Other tools we evaluated but did not ship output from:
 - Hunyuan3D-2 / 2.1: Tencent Hunyuan 3D Community Licence. It excludes the EU, UK and South Korea; India is allowed.

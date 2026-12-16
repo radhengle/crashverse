@@ -24,10 +24,10 @@ namespace Crashverse.Visuals
         static Material RopeMat => M("RopeEnv", "T_K_Bark", new Color(1.35f, 1.1f, 0.95f));          // #91532F
         static Material RedCloth => M("RedCloth", null, new Color(0.47f, 0.07f, 0.08f), 0f, 0.85f);   // #791314
         static Material GoldCloth => M("GoldCloth", null, new Color(0.93f, 0.68f, 0.18f), 0f, 0.7f);
-        static Material CliffRock => M("CliffRock", "T_TW_Rock", new Color(0.48f, 0.72f, 0.95f));      // hazy #3B607E
+        static Material CliffRock => M("CliffRock", "T_TW_Rock", new Color(0.92f, 0.86f, 0.80f));      // PM b29 QA (b30): grey-brown rock faces, not hazy blue
         static Material CliffDark => M("CliffDark", "T_TW_Rock", new Color(0.36f, 0.53f, 0.72f));
-        static Material CliffGrass => M("CliffGrass", "T_TW_Grass", new Color(1.35f, 1.65f, 0.85f));
-        static Material CliffTrees => M("CliffTrees", "T_TW_Grass", new Color(0.62f, 1.05f, 0.55f));   // darker canopy clumps
+        static Material CliffGrass => M("CliffGrass", "T_TW_Grass", new Color(0.80f, 1.05f, 0.55f));   // PM b29 QA (b30): deep green tops, not neon
+        static Material CliffTrees => M("CliffTrees", "T_TW_Grass", new Color(0.42f, 0.72f, 0.38f));   // darker canopy clumps
         static Material Beach => M("Beach", "T_K_Sand", new Color(1.35f, 1.3f, 1.2f));
         static Material CastleWall => M("CastleWall", null, new Color(0.93f, 0.92f, 0.9f), 0f, 0.8f);
         static Material CastleShade => M("CastleShade", null, new Color(0.72f, 0.76f, 0.85f), 0f, 0.85f);
@@ -227,7 +227,7 @@ namespace Crashverse.Visuals
         /// with the waterfall (u 85-88, v 11-27) and the white castle with blue spires on top (u 80-93, v 0-8).</summary>
         /// <summary>Blender-built cliffs (Tools/Blender/tide/build_cliffs.py -> Kingdom/Meshes/Tide_Cliffs): the same masses as Cliff() as
         /// crag-and-ledge heightfields, rock faces and grass tops split by slope.</summary>
-        const float FarY = 0.8f, CastleScale = 1.05f; // PM b27 QA (b28): cliffs 0.8x, bigger castle
+        const float FarY = 0.8f, CastleScale = 1.7f; // PM b29 QA (b30): castle 1.7x // PM b27 QA (b28): cliffs 0.8x, bigger castle
         static bool HeroCliffs(Transform parent, Transform root)
         {
             var bundle = CvMesh.Load("Kingdom/Meshes/Tide_Cliffs");

@@ -52,10 +52,10 @@ namespace Crashverse.Visuals
         internal static Material Dressed => M("Dressed", "T_TW_Stone", new Color(1.30f, 0.98f, 0.86f));   // arch voussoirs, jambs #C48A6F
         internal static Material ArchInside => M("ArchInside", null, new Color(0.27f, 0.06f, 0.11f), 0f, 0.95f, new Color(0.10f, 0.01f, 0.02f)); // #44101E
         internal static Material ArchCrack => M("ArchCrack", null, new Color(0.55f, 0.15f, 0.19f), 0f, 0.8f, new Color(0.9f, 0.12f, 0.08f));   // #8C2630 glowing
-        internal static Material Rock => M("Rock", "T_TW_Rock", new Color(0.60f, 0.54f, 0.48f));        // b26: darker grey-brown        // #7C6E5F
-        internal static Material RockDark => M("RockDark", "T_TW_Rock", new Color(0.40f, 0.38f, 0.36f));  // #393933 in shade
-        internal static Material RockTop => M("RockTop", "T_TW_Rock", new Color(0.78f, 0.72f, 0.64f));    // sun-lit tops #E7D1A8
-        internal static Material Moss => M("Moss", "T_TW_Grass", new Color(1.15f, 1.15f, 1.1f));
+        internal static Material Rock => M("Rock", "T_TW_Rock", new Color(0.74f, 0.64f, 0.52f));   // PM b29 QA (b30): warmer        // b26: darker grey-brown        // #7C6E5F
+        internal static Material RockDark => M("RockDark", "T_TW_Rock", new Color(0.46f, 0.40f, 0.34f));  // #393933 in shade
+        internal static Material RockTop => M("RockTop", "T_TW_Rock", new Color(0.92f, 0.82f, 0.66f));    // sun-lit tops #E7D1A8
+        internal static Material Moss => M("Moss", "T_TW_Grass", new Color(0.85f, 1.15f, 0.6f));
         internal static Material Fern => M("Fern", null, new Color(0.30f, 0.55f, 0.12f), 0f, 0.7f);
         internal static Material Foam => M("Foam", null, new Color(0.93f, 0.97f, 1.0f), 0f, 0.6f, new Color(0.18f, 0.2f, 0.22f));
         internal static Material Timber => M("Timber", "T_TW_Timber", new Color(0.58f, 0.50f, 0.52f));     // PM b24: darker, less orange // dark timber #361C14 .. lit #AF612C

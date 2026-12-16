@@ -149,6 +149,9 @@ namespace Crashverse.Destruction
         /// (ChunkLayout.AssignReleaseOrder); the rest are held kinematic in place and drop over the next few ticks.
         /// Returns the number of sim chunks spawned. Glass is handled by GlassShardFx (0 here).
         /// </summary>
+        /// <summary>Presentation hook: a chunk of <c>src</c> was placed at (pos, rot) with box size. Visual only; never touches the sim.</summary>
+        public static System.Action<DestructibleBlock, DebrisPiece, Vector3, Quaternion, Vector3> ChunkSpawned;
+
         public int SpawnChunks(DestructibleBlock src, Vector3 hitWorld, MaterialType matType, ImpactTier tier)
         {
             if (src == null || src.ChunkCount <= 0) return 0;
@@ -183,6 +186,7 @@ namespace Crashverse.Destruction
                 // PM b18 QA (L01.jpg): wood chunks read as dark weathered planks, not pale cubes (presentation only)
                 Color cc = matType == MaterialType.Wood ? Color.Lerp(new Color(0.24f, 0.16f, 0.10f), new Color(0.46f, 0.33f, 0.22f), ((i * 37) % 11) / 10f) : col;
                 piece.ActivateChunk(src.material, matType, c, i, count, world, t.rotation, csize * 0.98f, mass, v, w, cc);
+                ChunkSpawned?.Invoke(src, piece, world, t.rotation, csize * 0.98f); // presentation only (e.g. textured chunk skins)
                 _ledger.Activate(piece.Slot, now, now + c.delayTicks, ChunkBudget.MaxDynamicTicks);
                 if (c.delayTicks <= 0) { piece.Release(); Raise(ChunkEvents.Release, _evRelease, piece, now); }
                 spawned++;
@@ -273,6 +277,7 @@ namespace Crashverse.Destruction
         public void Activate(MaterialDefinition mat, int lifeTicks, SimRng rng)
         {
             Cache();
+            ResetSkin();
             _lifeTicks = lifeTicks;
             ChunkIndex = -1; ChunkCount = 0; Kind = ChunkKind.StoneBlock; MaterialType = MaterialType.Terrain;
             _color = mat != null ? mat.breakFxColor : Color.gray;
@@ -291,6 +296,7 @@ namespace Crashverse.Destruction
                                   Vector3 size, float mass, Vector3 velocity, Vector3 angular, Color color)
         {
             Cache();
+            ResetSkin();
             ChunkIndex = index; ChunkCount = count; Kind = c.kind; MaterialType = type;
             _lifeTicks = int.MaxValue;
             transform.position = pos; transform.rotation = rot;
@@ -384,6 +390,15 @@ namespace Crashverse.Destruction
             Vector3 p = c.contactCount > 0 ? c.GetContact(0).point : transform.position;
             Vector3 n = c.contactCount > 0 ? c.GetContact(0).normal : Vector3.up;
             Pool.RaiseLand(this, p, n, speed, c.impulse.magnitude);
+        }
+
+        /// <summary>Presentation: a skin child (named "ChunkSkin") replaces this chunk's own box look until the piece is reused.</summary>
+        public void HideOwnRenderer() { Cache(); if (_rend != null) _rend.enabled = false; }
+        void ResetSkin()
+        {
+            if (_rend != null) _rend.enabled = true;
+            var sk = transform.Find("ChunkSkin");
+            if (sk != null) { sk.gameObject.SetActive(false); sk.SetParent(null, false); Destroy(sk.gameObject); }
         }
 
         void SetColor(Color c)
