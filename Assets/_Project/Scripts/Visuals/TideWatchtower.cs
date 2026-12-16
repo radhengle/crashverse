@@ -75,12 +75,13 @@ namespace Crashverse.Visuals
         internal static Material SkullBone => M("SkullBone", null, new Color(0.50f, 0.40f, 0.30f), 0f, 0.8f);
         internal static Material SkullHorn => M("SkullHorn", null, new Color(0.34f, 0.25f, 0.18f), 0f, 0.8f);
         // b32: faceted crystal: bright and deep red facets, stronger emission
-        internal static Material CrystalFacet => M("CrystalFacet", null, new Color(1f, 0.22f, 0.30f), 0f, 0.12f, new Color(9.0f, 0.9f, 1.0f));
-        internal static Material CrystalFacetDeep => M("CrystalFacetDeep", null, new Color(0.62f, 0.04f, 0.14f), 0f, 0.18f, new Color(3.2f, 0.12f, 0.28f));
+        internal static Material CrystalFacet => M("CrystalFacet", null, new Color(0.72f, 0.03f, 0.10f), 0f, 0.15f, new Color(2.6f, 0.06f, 0.14f)); // b33: deep red gem (goal ~ RGB 239,6,51), not pink/white
+        internal static Material CrystalFacetDeep => M("CrystalFacetDeep", null, new Color(0.40f, 0.01f, 0.06f), 0f, 0.2f, new Color(1.1f, 0.02f, 0.06f)); // b33: dark red facets
         internal static Material Socket => M("Socket", null, new Color(0.05f, 0.02f, 0.02f), 0f, 1f);
         internal static Material EyeGlow => M("EyeGlow", null, new Color(0.9f, 0.1f, 0.05f), 0f, 0.5f, new Color(2.4f, 0.25f, 0.1f));
         internal static Material Crystal => M("Crystal", null, new Color(0.91f, 0.09f, 0.18f), 0f, 0.25f, new Color(7.0f, 0.42f, 0.6f)); // #E9172D (PM b26 QA: brighter)
         internal static Material CrystalDark => M("CrystalDark", null, new Color(0.52f, 0.03f, 0.13f), 0f, 0.3f, new Color(0.75f, 0.02f, 0.08f)); // #840822
+        internal static Material CrystalGlowRed => M("CrystalGlowRed", null, new Color(1f, 0.25f, 0.18f), 0f, 0.3f, new Color(4.5f, 0.5f, 0.25f)); // b33: red glow at the gem base
         internal static Material CrystalCore => M("CrystalCore", null, new Color(0.98f, 0.66f, 0.62f), 0f, 0.3f, new Color(3.2f, 1.6f, 1.0f)); // #F9A99D
         internal static Material Fire => M("Fire", null, new Color(1f, 0.45f, 0.08f), 0f, 1f, new Color(5.5f, 1.9f, 0.25f));
         internal static Material FireCore => M("FireCore", null, new Color(1f, 0.85f, 0.35f), 0f, 1f, new Color(5.0f, 3.8f, 1.2f));
@@ -1061,7 +1062,7 @@ namespace Crashverse.Visuals
             t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f);
             t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, -0.5f), V(-0.35f, 1f, -0.15f), 0.11f, 0.6f, 5, 0.45f, 0.8f);
             t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, 0.0f), V(-0.35f, 1f, 0.2f), 0.1f, 0.55f, 5, 0.45f, 0.3f);
-            t.Cyl(CrystalCore, 1f, V(-3.72f, 0.96f, -0.28f), V(-3.72f, 1.02f, -0.28f), 0.52f, 0.36f, 10, true);
+            t.Cyl(CrystalGlowRed, 1f, V(-3.72f, 0.96f, -0.28f), V(-3.72f, 1.02f, -0.28f), 0.52f, 0.36f, 10, true);
         }
     }
 }
