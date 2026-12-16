@@ -63,7 +63,7 @@ namespace Crashverse.Visuals
             // keep: the procedural crystal (whole block) and the painted horned skull on the lintel; AI triangles there are dropped
             var keep = new List<Bounds>();
             if (by.TryGetValue("crystal", out var cr) && DressBounds(cr, out var cb)) { cb.Expand(0.1f); keep.Add(cb); }
-            var skullMats = new HashSet<Material> { TideWatchtower.Bone, TideWatchtower.BoneDark, TideWatchtower.Socket, TideWatchtower.EyeGlow };
+            var skullMats = new HashSet<Material> { TideWatchtower.Bone, TideWatchtower.BoneDark, TideWatchtower.SkullBone, TideWatchtower.SkullHorn, TideWatchtower.Socket, TideWatchtower.EyeGlow };
             var keepR = new List<Renderer>();
             if (by.TryGetValue("lintel", out var li))
             {

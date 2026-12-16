@@ -71,6 +71,12 @@ namespace Crashverse.Visuals
         internal static Material Emblem => M("Emblem", null, new Color(0.96f, 0.80f, 0.70f), 0f, 0.8f);
         internal static Material Bone => M("Bone", null, new Color(0.93f, 0.82f, 0.62f), 0f, 0.7f);            // #F7DEB1
         internal static Material BoneDark => M("BoneDark", null, new Color(0.62f, 0.38f, 0.22f), 0f, 0.8f);     // #C67B48
+        // PM b31 QA (b32): the arch skull is darker, weathered bone with darker horns (goal: dark horned skull over the arch)
+        internal static Material SkullBone => M("SkullBone", null, new Color(0.50f, 0.40f, 0.30f), 0f, 0.8f);
+        internal static Material SkullHorn => M("SkullHorn", null, new Color(0.34f, 0.25f, 0.18f), 0f, 0.8f);
+        // b32: faceted crystal: bright and deep red facets, stronger emission
+        internal static Material CrystalFacet => M("CrystalFacet", null, new Color(1f, 0.22f, 0.30f), 0f, 0.12f, new Color(9.0f, 0.9f, 1.0f));
+        internal static Material CrystalFacetDeep => M("CrystalFacetDeep", null, new Color(0.62f, 0.04f, 0.14f), 0f, 0.18f, new Color(3.2f, 0.12f, 0.28f));
         internal static Material Socket => M("Socket", null, new Color(0.05f, 0.02f, 0.02f), 0f, 1f);
         internal static Material EyeGlow => M("EyeGlow", null, new Color(0.9f, 0.1f, 0.05f), 0f, 0.5f, new Color(2.4f, 0.25f, 0.1f));
         internal static Material Crystal => M("Crystal", null, new Color(0.91f, 0.09f, 0.18f), 0f, 0.25f, new Color(7.0f, 0.42f, 0.6f)); // #E9172D (PM b26 QA: brighter)
@@ -590,22 +596,23 @@ namespace Crashverse.Visuals
         static void Skull(TwMesh t)
         {
             float x = -5.12f, zc = -0.23f;
-            t.Sphere(Bone, 1f, V(x, 4.02f, zc), V(0.3f, 0.36f, 0.34f), 12, 8);                 // cranium
-            t.Sphere(BoneDark, 1f, V(x + 0.05f, 4.1f, zc), V(0.27f, 0.32f, 0.36f), 10, 6);     // darker back of the skull
-            t.Box(Bone, 1f, V(x - 0.15f, 3.98f, zc), V(0.12f, 0.08f, 0.5f));                   // brow ridge
+            t.Sphere(SkullBone, 1f, V(x, 4.02f, zc), V(0.3f, 0.36f, 0.34f), 12, 8);                 // cranium
+            t.Sphere(SkullHorn, 1f, V(x + 0.05f, 4.1f, zc), V(0.27f, 0.32f, 0.36f), 10, 6);     // darker back of the skull
+            t.Box(SkullBone, 1f, V(x - 0.15f, 3.98f, zc), V(0.12f, 0.08f, 0.5f));                   // brow ridge
             t.Sphere(Socket, 1f, V(x - 0.24f, 3.88f, zc + 0.12f), V(0.07f, 0.08f, 0.08f), 8, 5);
             t.Sphere(Socket, 1f, V(x - 0.24f, 3.88f, zc - 0.12f), V(0.07f, 0.08f, 0.08f), 8, 5);
             t.Sphere(EyeGlow, 1f, V(x - 0.29f, 3.88f, zc + 0.12f), Vector3.one * 0.04f, 6, 4);
             t.Sphere(EyeGlow, 1f, V(x - 0.29f, 3.88f, zc - 0.12f), Vector3.one * 0.04f, 6, 4);
             t.Box(Socket, 1f, V(x - 0.27f, 3.74f, zc), V(0.04f, 0.1f, 0.07f));                 // nose
-            t.Box(Bone, 1f, V(x - 0.1f, 3.55f, zc), V(0.3f, 0.2f, 0.42f));                     // jaw
-            for (int i = 0; i < 6; i++) t.Box(Bone, 1f, V(x - 0.26f, 3.6f, zc - 0.17f + i * 0.068f), V(0.03f, 0.13f, 0.05f)); // teeth
+            t.Box(SkullBone, 1f, V(x - 0.1f, 3.55f, zc), V(0.3f, 0.2f, 0.42f));                     // jaw
+            for (int i = 0; i < 6; i++) t.Box(SkullBone, 1f, V(x - 0.26f, 3.6f, zc - 0.17f + i * 0.068f), V(0.03f, 0.13f, 0.05f)); // teeth
             foreach (float s in new[] { -1f, 1f })
             {
                 // horns: out sideways from the temples, then curving up (tip span z -1.10..0.65)
-                Vector3[] p = { V(x, 4.15f, zc + s * 0.26f), V(x - 0.02f, 4.18f, zc + s * 0.48f), V(x - 0.04f, 4.28f, zc + s * 0.68f), V(x - 0.05f, 4.43f, zc + s * 0.82f), V(x - 0.05f, 4.6f, zc + s * 0.87f) };
-                float[] r = { 0.12f, 0.1f, 0.075f, 0.05f, 0.012f };
-                for (int i = 0; i < p.Length - 1; i++) t.Cyl(i < 2 ? BoneDark : Bone, 1f, p[i], p[i + 1], r[i], r[i + 1], 8, i == p.Length - 2);
+                // b32: bigger horns, sweeping out and up past the cranium (goal: tall curved horns)
+                Vector3[] p = { V(x, 4.14f, zc + s * 0.25f), V(x - 0.02f, 4.16f, zc + s * 0.50f), V(x - 0.04f, 4.30f, zc + s * 0.72f), V(x - 0.05f, 4.52f, zc + s * 0.86f), V(x - 0.05f, 4.76f, zc + s * 0.90f), V(x - 0.05f, 4.92f, zc + s * 0.84f) };
+                float[] r = { 0.14f, 0.12f, 0.095f, 0.07f, 0.04f, 0.01f };
+                for (int i = 0; i < p.Length - 1; i++) t.Cyl(SkullHorn, 1f, p[i], p[i + 1], r[i], r[i + 1], 8, i == p.Length - 2);
             }
         }
 
@@ -1049,11 +1056,11 @@ namespace Crashverse.Visuals
         {
             // stone plinth 0.5 m behind the arch face, the tall 6-sided shard (2.0 m) and 4 small shards, a bright core at the base
             t.Cyl(StoneLight, 1f, V(-3.7f, 0.8f, -0.31f), V(-3.7f, 0.98f, -0.31f), 0.6f, 0.55f, 8, true, true);
-            t.Shard(Crystal, CrystalDark, V(-3.72f, 0.95f, -0.24f), V(-0.05f, 1f, 0.02f), 0.62f, 2.35f, 6, 0.34f, 0.2f);
-            t.Shard(Crystal, CrystalDark, V(-3.75f, 0.95f, -0.75f), V(-0.15f, 1f, -0.35f), 0.28f, 1.25f, 6, 0.4f, 0.5f);
-            t.Shard(Crystal, CrystalDark, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f);
-            t.Shard(Crystal, CrystalDark, V(-3.95f, 0.95f, -0.5f), V(-0.35f, 1f, -0.15f), 0.11f, 0.6f, 5, 0.45f, 0.8f);
-            t.Shard(Crystal, CrystalDark, V(-3.95f, 0.95f, 0.0f), V(-0.35f, 1f, 0.2f), 0.1f, 0.55f, 5, 0.45f, 0.3f);
+            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.72f, 0.95f, -0.24f), V(-0.05f, 1f, 0.02f), 0.62f, 2.35f, 6, 0.34f, 0.2f);
+            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.75f, 0.95f, -0.75f), V(-0.15f, 1f, -0.35f), 0.28f, 1.25f, 6, 0.4f, 0.5f);
+            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.75f, 0.95f, 0.18f), V(-0.15f, 1f, 0.35f), 0.28f, 1.2f, 6, 0.4f, 0.1f);
+            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, -0.5f), V(-0.35f, 1f, -0.15f), 0.11f, 0.6f, 5, 0.45f, 0.8f);
+            t.Shard(CrystalFacet, CrystalFacetDeep, V(-3.95f, 0.95f, 0.0f), V(-0.35f, 1f, 0.2f), 0.1f, 0.55f, 5, 0.45f, 0.3f);
             t.Cyl(CrystalCore, 1f, V(-3.72f, 0.96f, -0.28f), V(-3.72f, 1.02f, -0.28f), 0.52f, 0.36f, 10, true);
         }
     }
