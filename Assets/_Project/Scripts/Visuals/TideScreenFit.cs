@@ -97,9 +97,9 @@ namespace Crashverse.Visuals
         // 1080x2340, so y fractions of the height are not comparable, width fractions are). Measured on L01_v2_goal.png.
         static readonly (string item, string ai, float cx, float cy, float w, float h)[] Props = {
             ("TwLantern", "Lantern", 0.058f, 0.500f, 0.112f, 0.193f),
-            ("TwBarrelL", "Barrel", 0.062f, 0.371f, 0.125f, 0.157f),
+            ("TwBarrelL", "Barrel", 0.090f, 0.371f, 0.125f, 0.157f),
             ("TwCrate", null, 0.185f, 0.348f, 0.170f, 0.129f),
-            ("TwBarrelR", null, 0.930f, 0.394f, 0.140f, 0.221f) };
+            ("TwBarrelR", null, 0.915f, 0.394f, 0.140f, 0.221f) };
 
         void FitProps(Camera cam)
         {
@@ -176,7 +176,9 @@ namespace Crashverse.Visuals
                     t.position = c + (t.position - c) * k;
                 }
                 if (!ViewRect(cam, t, out r)) return;
-                float D = Mathf.Max(0.3f, Vector3.Dot(t.position - cam.transform.position, cam.transform.forward));
+                // PM b31 QA (b32): depth of the visible centre, not the pivot (procedural props have pivots metres from the mesh)
+                var vc = WorldCentre(t, out var wc) ? wc : t.position;
+                float D = Mathf.Max(0.3f, Vector3.Dot(vc - cam.transform.position, cam.transform.forward));
                 float vw = 2f * D * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * aspect, vh = vw / aspect;
                 // cy is a fraction of the screen width above the bottom; viewport y is a fraction of the height
                 t.position += cam.transform.right * (cx - r.center.x) * vw + cam.transform.up * (cy * aspect - r.center.y) * vh;

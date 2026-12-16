@@ -132,7 +132,40 @@ namespace Crashverse.Visuals
                 g.AddComponent<MeshFilter>().sharedMesh = kv.Value;
                 var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
+            // PM b31 QA (b32): the crate and right barrel meshes are authored in world coordinates, so their root pivot is metres
+            // from the mesh and the screen fit's camera-plane move used the wrong depth. Re-centre them on their own visible centre.
+            foreach (var item in new[] { "Crate", "BarrelR" })
+                if (roots.TryGetValue(item, out var rr)) RecentreOnVisibleCentre(rr);
             return true;
+        }
+
+        static void RecentreOnVisibleCentre(Transform root)
+        {
+            bool any = false; Bounds bb = default;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var lb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = lb.center + Vector3.Scale(lb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var w = mf.transform.TransformPoint(c);
+                    if (!any) { bb = new Bounds(w, Vector3.zero); any = true; } else bb.Encapsulate(w);
+                }
+            }
+            if (!any) return;
+            var centre = bb.center;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var m = Object.Instantiate(mf.sharedMesh); m.name = mf.sharedMesh.name + "_centred";
+                var off = mf.transform.InverseTransformPoint(centre);
+                var v = m.vertices;
+                for (int i = 0; i < v.Length; i++) v[i] -= off;
+                m.vertices = v; m.RecalculateBounds();
+                mf.sharedMesh = m;
+            }
+            root.position = centre;
         }
 
         static void Props(TwMesh t, Vector3 c, bool procedural = true)
