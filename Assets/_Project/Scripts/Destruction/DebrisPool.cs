@@ -141,6 +141,7 @@ namespace Crashverse.Destruction
                 int life = SimTime.SecondsToTicks(mat != null ? mat.debrisLifetimeSeconds : 2.5f);
                 piece.Activate(mat, life, rng);
                 _ledger.Activate(piece.Slot, now, now, life);
+                BurstSpawned?.Invoke(piece, pieceId);
             }
         }
 
@@ -151,6 +152,8 @@ namespace Crashverse.Destruction
         /// </summary>
         /// <summary>Presentation hook: a chunk of <c>src</c> was placed at (pos, rot) with box size. Visual only; never touches the sim.</summary>
         public static System.Action<DestructibleBlock, DebrisPiece, Vector3, Quaternion, Vector3> ChunkSpawned;
+        /// <summary>Presentation hook: a legacy burst piece was placed (piece, source piece id). Visual only.</summary>
+        public static System.Action<DebrisPiece, int> BurstSpawned;
 
         public int SpawnChunks(DestructibleBlock src, Vector3 hitWorld, MaterialType matType, ImpactTier tier)
         {
