@@ -236,7 +236,23 @@ namespace Crashverse.Visuals
             var hide = new List<Renderer>();
             foreach (var parent in new[] { barrel, carriage })
                 if (parent != null) foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true)) if (r.name.StartsWith("Tw")) hide.Add(r);
+            // initial fit to the hero mesh bounds in barrel space (breech end and underside aligned, uniform scale); the screen
+            // fit below then frames it like the goal once the camera has settled
+            Bounds tb = default; bool any = false;
+            foreach (var r in hide)
+                foreach (var c in Corners(r.bounds))
+                {
+                    var p = barrel.InverseTransformPoint(c);
+                    if (!any) { tb = new Bounds(p, Vector3.zero); any = true; } else tb.Encapsulate(p);
+                }
             var go = new GameObject("TideAI_Cannon"); go.transform.SetParent(barrel, false);
+            if (any)
+            {
+                var b = mesh.bounds;
+                float s = Mathf.Min(tb.size.y / Mathf.Max(1e-4f, b.size.y), tb.size.z / Mathf.Max(1e-4f, b.size.z));
+                go.transform.localScale = Vector3.one * s;
+                go.transform.localPosition = new Vector3(tb.min.x - b.min.x * s, tb.min.y - b.min.y * s, tb.center.z - b.center.z * s);
+            }
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat("Cannon"); mr.shadowCastingMode = ShadowCastingMode.On;
             foreach (var r in hide) r.enabled = false;
@@ -244,6 +260,11 @@ namespace Crashverse.Visuals
             fit.cannon = go.transform;
             Debug.Log("[Tide] AI cannon attached, " + hide.Count + " hero parts hidden");
             return true;
+        }
+
+        static IEnumerable<Vector3> Corners(Bounds b)
+        {
+            for (int i = 0; i < 8; i++) yield return new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
         }
     }
 }
