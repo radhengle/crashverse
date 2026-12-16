@@ -153,7 +153,7 @@ for LV in $LVS; do
       # "CVFX|IMPACT" on the first hit; its logcat epoch time minus the device time at record start gives the impact inside the video.
       adb shell rm -f /sdcard/l01_shot.mp4 >/dev/null 2>&1; adb logcat -c
       D0=$(adb shell date +%s.%N | tr -d '\r'); R0=$(date +%s.%N)
-      adb shell screenrecord --time-limit 30 --size 720x1560 --bit-rate 12000000 /sdcard/l01_shot.mp4 >/dev/null 2>&1 & REC=$!
+      adb shell screenrecord --time-limit 45 --size 720x1560 --bit-rate 12000000 /sdcard/l01_shot.mp4 >/dev/null 2>&1 & REC=$!
       sleep 1.5; T0=$(date +%s.%N); adb shell input tap "$FIRE_X" "$FIRE_Y"
       wait $REC || true; adb pull /sdcard/l01_shot.mp4 "$OUT/l01_shot.mp4" >/dev/null 2>&1 || true
       TI=$(adb logcat -d -v epoch -s Unity | grep "CVFX|IMPACT" | head -1 | awk '{print $1}')
@@ -165,6 +165,11 @@ for LV in $LVS; do
         for spec in a:0.3 b:0.8 c:1.5 d:3.0 e:5.0 f:10.0 g:15.0; do
           n=${spec%%:*}; at=${spec#*:}; ss=$(awk -v o="$IMP" -v a="$at" -v d="$DUR" 'BEGIN{s=o+a; if(s>d-0.1)s=d-0.1; printf "%.2f", s}')
           ffmpeg -loglevel error -y -ss "$ss" -i "$OUT/l01_shot.mp4" -frames:v 1 "$OUT/13_c1_l01_shot_$n.png" || true
+          if [ ! -s "$OUT/13_c1_l01_shot_$n.png" ]; then   # b33: seek past the last frame (container duration > last pts): take the last frame
+            LAST=$(ffprobe -v error -select_streams v -show_entries frame=pts_time -of csv=p=0 "$OUT/l01_shot.mp4" 2>/dev/null | tail -1)
+            [ -n "$LAST" ] && ffmpeg -loglevel error -y -ss "$LAST" -i "$OUT/l01_shot.mp4" -frames:v 1 "$OUT/13_c1_l01_shot_$n.png" || true
+            echo "shot_$n: seek +${ss}s gave no frame; used last frame +${LAST}s" | tee -a "$OUT/l01_shot_timing.txt"
+          fi
           echo "shot_$n = video +${ss}s (impact +${at}s)" | tee -a "$OUT/l01_shot_timing.txt"
         done
         PRE=$(awk -v o="$IMP" 'BEGIN{s=o-0.5; if(s<0)s=0; printf "%.2f", s}')

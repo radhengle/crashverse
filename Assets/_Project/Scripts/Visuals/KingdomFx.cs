@@ -33,7 +33,7 @@ namespace Crashverse.Visuals
             var fx = go.AddComponent<KingdomFx>(); fx._scale = low ? 0.5f : 1f; fx.Build(a.assets);
             if (LightSmoke && fx._smoke != null)
             {
-                var sm = fx._smoke.colorOverLifetime; sm.color = Grad(new Color(0.80f, 0.79f, 0.77f), new Color(0.88f, 0.88f, 0.88f), 0.55f, 0f);
+                var sm = fx._smoke.colorOverLifetime; sm.color = Grad(new Color(0.80f, 0.79f, 0.77f), new Color(0.88f, 0.88f, 0.88f), 0.35f, 0f); // b33: thinner (lower alpha)
                 var mr = fx._smoke.GetComponent<ParticleSystemRenderer>();
                 if (mr != null && mr.sharedMaterial != null) { var m = mr.sharedMaterial; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.85f, 0.84f, 0.82f, 0.7f)); if (m.HasProperty("_Color")) m.SetColor("_Color", new Color(0.85f, 0.84f, 0.82f, 0.7f)); }
             }
@@ -157,6 +157,8 @@ namespace Crashverse.Visuals
         void Emit(ParticleSystem ps, Vector3 at, int n, float spread, float speedMin, float speedMax, float sizeMin, float sizeMax, float lifeMin, float lifeMax, float up = 1f)
         {
             if (ps == null) return;
+            bool thin = LightSmoke && ps == _smoke; // b33: thinner L1 smoke so the broken tower stays visible
+            if (thin) { n = Mathf.Max(1, Mathf.RoundToInt(n * 0.45f)); sizeMin *= 0.7f; sizeMax *= 0.7f; lifeMin *= 0.6f; lifeMax *= 0.6f; }
             var e = new ParticleSystem.EmitParams { applyShapeToPosition = false };
             for (int i = 0; i < n; i++)
             {
